@@ -1,0 +1,317 @@
+
+--------SQL QUERIES-----------------------------
+2nd highest salary
+
+select  distinct salary from employees order by salary desc limit 1 offset(n-1);
+
+select Min distinct salary from employees order by salary desc limit 2;
+
+select Min distinct salary from employees order by salary desc limit 2;
+
+//find duplicates
+select userId from users, count(*) group by userId having count(*) >1;
+
+//remove duplicates in a table
+//using self join
+delete from users u1 join users u2 where u2.email = u1.email AND u1.id > u2.id;
+
+//remove duplicates 
+delete from users where id not in (select Max(id) from users group by email)
+
+
+
+//Write a query to find the employee with the highest salary in each department.
+
+select departmentId, employeeName, salary from employee e1
+wheree salary = (Select Max from employee e2 where e1.departmentId = e2.departmentId)
+
+
+SELECT e.name, e.salary, d.dept_name
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id);
+
+select e.name, e.salary, d.detp_name from employee e join department d on d.deptid = e.deptid
+where e.slary = (select max(salary) from employee wehere dept_id = e.dept_id)
+
+
+//second highest order value by each employee
+SELECT 
+    e.EmployeeID, 
+    e.Name, 
+    (SELECT OrderValue
+     FROM Orders o 
+     WHERE o.EmployeeID = e.EmployeeID
+     ORDER BY o.OrderValue DESC 
+     LIMIT 1 OFFSET 1) AS SecondHighestOrderValue
+FROM 
+    Employees e;
+
+
+//If IDs are sequential, and you want 20 records starting from ID 10, use LIMIT and OFFSET:
+
+SELECT * FROM your_table ORDER BY id LIMIT 21 OFFSET 9;
+
+
+//indexing
+
+create index ind on table(name, age);
+
+//count number of employees in each department
+select departmentId , count(*) as employeecount from employees groupby departmentId
+----------------------------------------------------------
+create index ind on employee(name, age);
+
+
+---------------SORTING QUESTIONS ON COMPARATOR AND COMPARABLE---------------
+comparable and comparator
+
+collection.sort(arr, new Comparator ((Integer i, Integer j) ->{
+    String s1 = i.toString() + j.toString();
+    String s2 = j.toString() + i.toString();
+    return s2.compareTo(s1);
+});
+-------------------------------------------------------------------------
+
+
+
+---------------CRUD APIS SYNTAX IN SPRING BOOT-------------------------------
+
+getapi
+
+@GetMapping("/get")
+public ResponseEntity<controllerResponse<void>>  getController(@RequestParam(value , "isget") String isGet){
+    controllerResponse<void> = service.get();
+    return new ResponseEntity<>(new controllerResponse(HttpStatus.value(response.getStatuscode)));
+}
+
+@GetMapping("/get")
+public ResponseEntity<ApiResponse> getContorller(@RequestParam(value, "id") String id){
+
+    ApiResponse response = ControllerService.get();
+    return new ReponseEntity(response, HttpStatus.valueOf(response.getStatuscode()));
+}
+
+@PostMapping("/")
+public ResponseEntity<ApiResponse> postController(@RequestBody  ApiRequest request){
+
+}
+
+@Repository
+public interface getUserDetailsRepository extends JpaRepository<userDetail , int>{
+
+}
+
+@Repository
+public interface gerUserDetailsRepository extends JpaRepository<UserDetail, int>{
+
+}
+--------------------------------------------------------------------------------
+
+
+--------------HASHMAP LOOPING-------------------------------
+Map<Integer,String> map = new HashMap<>();
+
+for(Map.Entry<Integer,String> mapelement : map.entrySet()){
+    mapelement.getKey() + mapelement.getValue();
+}
+------------------------------------------------------------
+
+
+
+----------------------SHALLOW COPY VS DEEP COPY----------------------------------------------
+class Person implements Cloneable {
+    String name;
+    Address address;
+
+    Person(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        return super.clone(); // Shallow copy
+    }
+}
+
+class Address {
+    String city;
+
+    Address(String city) {
+        this.city = city;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Address address = new Address("New York");
+        Person person1 = new Person("John", address);
+
+        // Create a shallow copy
+        Person person2 = (Person) person1.clone();
+
+        // Modify the address in the copy
+        person2.address.city = "Los Angeles";
+
+        System.out.println(person1.address.city); // Output: Los Angeles
+        System.out.println(person2.address.city); // Output: Los Angeles
+    }
+}
+
+
+
+Deep Copy 
+
+class Person implements Cloneable {
+    String name;
+    Address address;
+
+    Person(String name, Address address) {
+        this.name = name;
+        this.address = address;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        // Perform a deep copy
+        Person cloned = (Person) super.clone();
+        cloned.address = new Address(this.address.city); // Create a new Address object
+        return cloned;
+    }
+}
+
+class Address {
+    String city;
+
+    Address(String city) {
+        this.city = city;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        Address address = new Address("New York");
+        Person person1 = new Person("John", address);
+
+        // Create a deep copy
+        Person person2 = (Person) person1.clone();
+
+        // Modify the address in the copy
+        person2.address.city = "Los Angeles";
+
+        System.out.println(person1.address.city); // Output: New York
+        System.out.println(person2.address.city); // Output: Los Angeles
+    }
+}
+
+--------------------------------------------------------------------------------------
+
+
+
+---------------GLOBAL EXCEPTION HANDLING IN SPRING BOOT-------------------------------
+@controllerAdvice
+class GlobalExceptionHandler{
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResoureceNotfoundException(ResourceNotFoundException ex){
+        ErrorResponse res = new ErrorResponse(HttpStatus.NOT_FOUND.value(), ex.message, LocalDateTime.now());
+        return new ResponseEntity<>(res, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleExcecptions(Exception ex){
+        ErrorResponse res = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "unexcepted eroor", LocalDateTime.now());
+        return new ResponseEntity<>(res, HttpStatus.NOT_FOUND);
+    }
+}
+-------------------------------------------------------------------------------------
+
+
+-----------------------CUSTOM EXCEPTIONS------------------------------------------
+//unchecked exceptions
+class CustomExceptions extends RuntimeExceptions{
+
+    public void InvalidTransactionExcepiton(String mess){
+        super(mess);
+    }
+
+    public void InvalidTransactionExcepiton(){
+        super("invalidtrascataion");
+    }
+
+}
+
+//check exceptions
+class CustomInsufficentFundExceptions extends Exception{
+
+    public void InsufficentfundException(){
+        
+    }
+}
+------------------------------------------------------------------------
+
+
+
+-------------------THREAD IMPLEMENTATION---------------------------------
+class A implements Runnable{
+
+    public void run(){
+
+    }
+
+    public static void main(String Args){
+        A obn= new A();
+        Thread t1 = new Thread(obn);
+        t1.start();
+    }
+}
+
+---------------------------------------------------------------------------
+
+
+
+---------------------ENUMS---------------------------------
+class Enumstest{
+
+    enum col{
+        Day
+    }
+    main(){
+        col o = col.DAY
+    }
+}
+
+class Enums{
+
+    public static enum driveEnum{
+            RASH, SLOW, HEAVY
+    }
+}
+
+--------------------------------------------------------------------
+
+
+
+----------------OTHERS---------------------------------------------------
+
+we can break singleton pattern by using 3 techniques
+
+1. Reflection api - getDeclaredConstructor (prevent throws exception at constructor )
+2. Serliazation and deserilization - objectinput output streams (to prevent use readResolve method to return exisiting instance)
+3. cloning the object - clonable interface( to prevent override clone method to throw exception )
+
+
+
+
+
+custom Exception HANDLING
+
+@ControllerAdvice
+public class GlobalExceptionHandling{
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<String> handleRuntimexception(RuntimeException e){
+        return new ResponseEntity<>("Global runtime exception" + e.getMessage, HttpStatus.BAD.REQUEST)
+    }
+}
